@@ -2,7 +2,7 @@
 
 > [!NOTE]
 > **Bu proje tamamen yapay zekâ ile yapılmıştır.** Tüm kodu, derleme betikleri ve dokümantasyonu bir
-> yapay zekâ asistanı (Claude) tarafından yazılmıştır; elle yazılmamıştır.
+> yapay zekâ asistanı tarafından yazılmıştır; elle yazılmamıştır.
 
 [English](README.md) · **Türkçe**
 

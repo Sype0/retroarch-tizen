@@ -258,7 +258,8 @@
             });
          }
       }
-      requestAnimationFrame(pollPads);
+      /* RetroArch polls pads itself; don't burn a callback every frame. */
+      if (!playing) requestAnimationFrame(pollPads);
    }
    requestAnimationFrame(pollPads);
 
@@ -423,6 +424,88 @@
       }
    }
 
+   /* Applied on every start (on top of the user's config) because they
+      decide whether games run at full speed on TV hardware:
+      - sinc audio resampling costs a noticeable share of the CPU per frame;
+      - menu widgets draw extra layers on every frame;
+      - rewind / run-ahead run the core several times per frame. */
+   var PERF_CFG = [
+      'audio_resampler = "nearest"',
+      'audio_resampler_quality = "1"',
+      'menu_enable_widgets = "false"',
+      'rewind_enable = "false"',
+      'run_ahead_enabled = "false"',
+      'preemptive_frames_enable = "false"',
+      'video_shader_enable = "false"',
+      'video_frame_delay = "0"',
+      'video_frame_delay_auto = "false"',
+      ""
+   ].join("\n");
+
+   /* ------------------------------------------------------------------ */
+   /* GPU and render size                                                  */
+   /* ------------------------------------------------------------------ */
+
+   function param(name) {
+      var m = new RegExp("[?&]" + name + "=([^&]*)").exec(location.search);
+      return m ? decodeURIComponent(m[1]) : null;
+   }
+
+   /* Which WebGL renderer the TV gives us. When the GPU is blacklisted the
+      browser falls back to a software rasterizer (SwiftShader) and every
+      pixel of the canvas costs CPU time that the emulator needs. */
+   var gpu = (function () {
+      var info = { webgl: false, software: false, renderer: "" };
+      try {
+         var c = document.createElement("canvas");
+         var opts = { failIfMajorPerformanceCaveat: true };
+         var gl = c.getContext("webgl2", opts) || c.getContext("webgl", opts);
+         if (!gl) {
+            gl = c.getContext("webgl2") || c.getContext("webgl") || c.getContext("experimental-webgl");
+            if (gl) info.software = true; /* only available with a performance caveat */
+         }
+         if (!gl) return info;
+         info.webgl = true;
+         var dbg = gl.getExtension("WEBGL_debug_renderer_info");
+         info.renderer = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+         if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(info.renderer)) info.software = true;
+         var lose = gl.getExtension("WEBGL_lose_context");
+         if (lose) lose.loseContext();
+      } catch (e) { log("gpu probe", e); }
+      return info;
+   })();
+   log("WebGL:", gpu.webgl, "software:", gpu.software, "renderer:", gpu.renderer);
+
+   /* RetroArch sizes its framebuffer from the canvas' CSS box times
+      devicePixelRatio: full screen means 1920x1080 or, on 4K panels, up to
+      3840x2160 pixels drawn and composited every frame. Retro games are
+      240p, so render at 720p (exactly 3x 240) and let the TV's compositor
+      scale the result up. ?res=1080 / ?res=480 / ?res=native override. */
+   function renderHeight() {
+      var r = param("res");
+      if (r === "native") return 0;
+      if (r && +r > 0) return +r;
+      return gpu.software ? 480 : 720;
+   }
+
+   function sizeCanvas() {
+      var h = renderHeight();
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var dpr = window.devicePixelRatio || 1;
+      var st = canvas.style;
+      if (!h || h >= vh * dpr) { /* not smaller than the screen */
+         st.width = st.height = st.transform = st.right = st.bottom = "";
+         return;
+      }
+      var w = Math.round(h * vw / vh);
+      st.right = st.bottom = "auto";
+      st.width = (w / dpr) + "px";
+      st.height = (h / dpr) + "px";
+      st.transformOrigin = "0 0";
+      st.transform = "scale(" + (vw * dpr / w) + "," + (vh * dpr / h) + ")";
+   }
+   window.addEventListener("resize", function () { if (playing) sizeCanvas(); });
+
    /* ------------------------------------------------------------------ */
    /* Starting RetroArch                                                   */
    /* ------------------------------------------------------------------ */
@@ -496,13 +579,16 @@
          loading(null);
          playing = true;
          document.body.classList.add("playing");
+         sizeCanvas();
          canvas.focus();
-         var args = ["-v", content, "-c", CFG_PATH];
+         /* ?debug=1: verbose RetroArch log (slow: every line goes to console) */
+         var args = param("debug") === "1" ? ["-v"] : [];
+         args.push(content, "-c", CFG_PATH);
+         var extra = PERF_CFG;
          /* ?fps=1: show RetroArch's frame counter (for testing speed) */
-         if (/[?&]fps=1/.test(location.search)) {
-            FS.writeFile("/tmp/fps.cfg", 'fps_show = "true"\nframecount_show = "true"\n');
-            args.push("--appendconfig", "/tmp/fps.cfg");
-         }
+         if (param("fps") === "1") extra += 'fps_show = "true"\nframecount_show = "true"\n';
+         FS.writeFile("/tmp/tizen.cfg", extra);
+         args.push("--appendconfig", "/tmp/tizen.cfg");
          mod.callMain(args);
       }).catch(function (err) {
          playing = false;
@@ -779,7 +865,12 @@
       var chromium = (/Chrome\/(\d+)/.exec(ua) || /\) (\d+)\.\d+\.\d+\.\d+\//.exec(ua) || [])[1];
       $("subtitle").textContent = "Samsung Tizen TV · " +
          (tizenVer ? "Tizen " + tizenVer : (hasTizen ? "Tizen" : "browser")) +
-         " · " + (chromium ? "Chromium " + chromium : ua);
+         " · " + (chromium ? "Chromium " + chromium : ua) +
+         (gpu.webgl ? " · GPU: " + (gpu.renderer || "WebGL") : " · no WebGL");
+      if (!gpu.webgl)
+         window.raShowError("WebGL is not available in this browser: RetroArch cannot draw.");
+      else if (gpu.software)
+         $("subtitle").textContent += " ⚠ no GPU acceleration, games will be slow";
    })();
 
    buildHome();

@@ -4,10 +4,10 @@ snes9x2005
 snes9x2010
 snes9x
 gambatte
-mgba
 vba_next
-genesis_plus_gx
+mgba
 picodrive
+genesis_plus_gx
 gearsystem
 pcsx_rearmed
 mednafen_pce_fast

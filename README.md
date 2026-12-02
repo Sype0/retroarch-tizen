@@ -87,6 +87,20 @@ On older TVs the launcher opens but the cores fail (the error is shown at the bo
 PlayStation and large arcade games may be slow depending on the TV's CPU. ROMs are loaded into memory,
 so very large CD images (hundreds of MB) can cause problems.
 
+### Performance
+
+Everything runs on the TV's CPU as WebAssembly, so the core you pick matters most. On TVs prefer
+the cores marked **(fast)**: Snes9x 2005 for SNES, VBA Next for GBA, PicoDrive for Mega Drive.
+Full Snes9x and mGBA are more accurate but usually can't hold 60 FPS on a TV CPU.
+
+The app also keeps the GPU's work small: RetroArch renders at 720p (3× the 240p of retro games)
+and the TV scales the picture up, instead of drawing every frame at 1080p or 4K. Audio resampling
+is set to the cheap "nearest" mode, and menu widgets, rewind and run-ahead are turned off on
+every start. The launcher shows the WebGL renderer next to the Tizen version; if it says
+"no GPU acceleration", the browser is drawing in software and games will be slow, so rendering
+drops to 480p. URL parameters for testing: `?res=480|720|1080|native` sets the render size,
+`?fps=1` shows the frame rate, `?debug=1` turns on RetroArch's verbose log.
+
 ## How it works / building
 
 `.github/workflows/build.yml`:
@@ -110,7 +124,8 @@ Signing uses the repo secrets `TIZEN_AUTHOR_P12` (base64 PKCS#12) and `TIZEN_AUT
 them each build signs with a throwaway certificate.
 
 To try it locally, serve the `app/` folder with any web server; the `?base=https://sype0.github.io/retroarch-tizen/`
-parameter loads the cores from GitHub Pages, and `?fps=1` shows RetroArch's frame counter.
+parameter loads the cores from GitHub Pages, and `?fps=1` shows RetroArch's frame counter
+(see [Performance](#performance) for the other parameters).
 
 ## License
 

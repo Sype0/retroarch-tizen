@@ -86,6 +86,19 @@ Daha eski TV'lerde başlatıcı açılır ama çekirdekler hata verir (hata ekra
 PlayStation ve büyük arcade oyunları TV'nin işlemcisine göre yavaş olabilir; ROM'lar belleğe
 yüklendiği için çok büyük CD imajları (yüzlerce MB) sorun çıkarabilir.
 
+### Performans
+
+Her şey TV'nin işlemcisinde WebAssembly olarak çalışır; en çok seçtiğin çekirdek fark yaratır.
+TV'de **(fast)** işaretli çekirdekleri seç: SNES için Snes9x 2005, GBA için VBA Next, Mega Drive için
+PicoDrive. Tam Snes9x ve mGBA daha doğrudur ama TV işlemcisinde genelde 60 FPS'i tutturamaz.
+
+Uygulama GPU'nun yükünü de küçük tutar: RetroArch her kareyi 1080p ya da 4K yerine 720p'de
+(retro oyunların 240p'sinin 3 katı) çizer, görüntüyü TV büyütür. Ses yeniden örnekleme ucuz
+"nearest" moduna alınır; menü widget'ları, rewind ve run-ahead her açılışta kapatılır. Başlatıcı
+Tizen sürümünün yanında WebGL çizicisini gösterir; "no GPU acceleration" yazıyorsa tarayıcı yazılımla
+çiziyordur ve oyunlar yavaş olur, bu durumda çizim 480p'ye düşer. Test için URL parametreleri:
+`?res=480|720|1080|native` çizim boyutu, `?fps=1` FPS sayacı, `?debug=1` RetroArch'ın ayrıntılı günlüğü.
+
 ## Nasıl çalışır / derleme
 
 `.github/workflows/build.yml`:

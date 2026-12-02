@@ -882,6 +882,13 @@
    /* Boot                                                                 */
    /* ------------------------------------------------------------------ */
 
+   /* "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device ...), SwiftShader driver)"
+      is too long for the header; keep the part that names the chip. */
+   function shortRenderer(r) {
+      r = String(r || "WebGL").replace(/^ANGLE \((.*)\)$/, "$1");
+      return r.length > 40 ? r.slice(0, 39) + "…" : r;
+   }
+
    /* Desktop: "... Chrome/120.0.0.0 ...". Samsung TVs omit "Chrome/":
       "... Tizen 9.0) AppleWebKit/537.36 (KHTML, like Gecko) 120.0.6099.5/9.0 TV Safari/537.36" */
    (function () {
@@ -891,7 +898,7 @@
       $("subtitle").textContent = "Samsung Tizen TV · " +
          (tizenVer ? "Tizen " + tizenVer : (hasTizen ? "Tizen" : "browser")) +
          " · " + (chromium ? "Chromium " + chromium : ua) +
-         (gpu.webgl ? " · GPU: " + (gpu.renderer || "WebGL") : " · no WebGL");
+         (gpu.webgl ? " · GPU: " + shortRenderer(gpu.renderer) : " · no WebGL");
       if (!gpu.webgl)
          window.raShowError("WebGL is not available in this browser: RetroArch cannot draw.");
       else if (gpu.software)

@@ -19,7 +19,8 @@ async function scenario(name, url, steps) {
    page.on("pageerror", (e) => logs.push(`[pageerror] ${e.message}`));
    const shot = (n) => page.screenshot({ path: `shot-${name}-${n}.png` });
    try {
-      await page.goto(url);
+      // debug=1: RetroArch's verbose log, which the start check below reads
+      await page.goto(url + (url.includes("?") ? "&" : "?") + "debug=1");
       await page.waitForSelector(".tile.focused");
       await steps(page, shot);
       const errors = await page.$eval("#errors", (e) => e.textContent);

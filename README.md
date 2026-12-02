@@ -1,5 +1,9 @@
 # RetroArch for Tizen
 
+> [!NOTE]
+> **This project was made entirely with AI.** All of its code, build scripts and documentation were
+> written by an AI assistant (Claude); it was not written by hand.
+
 **English** · [Türkçe](README.tr.md)
 
 RetroArch for Samsung Tizen smart TVs. It adds a TV-specific layer on top of the

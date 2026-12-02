@@ -89,6 +89,18 @@ await scenario("rom", siteUrl, async (page, shot) => {
 
 if (tbUrl) await scenario("remote-assets", tbUrl, bootMenu);
 
+await scenario("sample", siteUrl + "?fps=1", async (page, shot) => {
+   await page.click("#btn-samples");
+   await page.waitForSelector("#screen-samples.active .item.focused");
+   await shot("1-list");
+   const n = await page.$$eval("#samples-list .item", (e) => e.length);
+   if (n < 5) throw new Error(`expected 5 sample games, got ${n}`);
+   await page.keyboard.press("Enter"); // first sample (SNES)
+   await page.waitForSelector("body.playing", { timeout: 180000 });
+   await page.waitForTimeout(8000);
+   await shot("2-game");
+});
+
 await scenario("n64", siteUrl + "?fps=1", async (page, shot) => {
    await page.click('.tile:has-text("Nintendo 64")');
    await page.waitForSelector("#screen-source.active");

@@ -1,0 +1,11 @@
+# Sample games shown under "Sample games" in the launcher, so the app can be
+# tried (and its speed checked) without a ROM of your own. Only homebrew whose
+# license allows redistribution. The build publishes each file to
+# GitHub Pages (samples/) together with samples.json and CREDITS.txt.
+#
+# core | file | download URL | title | license | source
+snes9x2005 | gothicvania.sfc | https://github.com/donth77/snes-homebrew/releases/download/v1.0.0/gothicvania.sfc | Gothicvania (SNES) | MIT code, CC0 art (ansimuz) | https://github.com/donth77/snes-homebrew
+fceumm | thwaite.nes | https://github.com/pinobatch/thwaite-nes/releases/download/v0.04/thwaite.nes | Thwaite (NES) | GPL-3.0 | https://github.com/pinobatch/thwaite-nes
+gambatte | ucity.gbc | https://github.com/AntonioND/ucity/releases/download/v1.3/ucity.gbc | µCity (Game Boy Color) | GPL-3.0 | https://github.com/AntonioND/ucity
+gambatte | libbet.gb | https://github.com/pinobatch/libbet/releases/download/v0.08/libbet.gb | Libbet and the Magic Floor (Game Boy) | zlib | https://github.com/pinobatch/libbet
+vba_next | 240pee_mb.gba | https://github.com/pinobatch/240p-test-mini/releases/download/v0.23/240pee_mb.gba | 240p Test Suite (Game Boy Advance) | GPL-2.0 | https://github.com/pinobatch/240p-test-mini

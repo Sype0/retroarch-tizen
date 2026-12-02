@@ -610,6 +610,7 @@
          t.onclick = function () { openSource(c); };
          grid.appendChild(t);
       });
+      $("btn-samples").onclick = openSamples;
       $("btn-help").onclick = function () { showScreen("screen-help"); };
       $("btn-reset").onclick = resetSettings;
    }
@@ -643,6 +644,30 @@
       });
       add("Open RetroArch menu", "without a ROM", function () { startCore(core); });
       showScreen("screen-source");
+   }
+
+   /* ---- Sample games (tools/samples.txt, published to Pages by the CI) ---- */
+
+   function openSamples() {
+      loading("Loading sample list…", null);
+      getJSON(ASSET_BASE + "samples/samples.json").then(function (samples) {
+         loading(null);
+         var list = $("samples-list");
+         list.innerHTML = "";
+         samples.forEach(function (s) {
+            var core = RA_CORES.filter(function (c) { return c.id === s.core; })[0];
+            if (!core) return;
+            var b = el("button", "item", "<span>" + esc(s.title) + "</span><span class=\"meta\">" + esc(core.emu) + "</span>");
+            b.onclick = function () {
+               selectedCore = core;
+               download(ASSET_BASE + "samples/" + s.file, "Downloading " + s.title).then(function (buf) {
+                  playRom(s.file, new Uint8Array(buf));
+               }).catch(function (e) { fail("Download failed", e); });
+            };
+            list.appendChild(b);
+         });
+         showScreen("screen-samples");
+      }).catch(function (e) { fail("Could not load the sample games", e); });
    }
 
    /* ---- File browser (shared by USB and HTTP) ---- */

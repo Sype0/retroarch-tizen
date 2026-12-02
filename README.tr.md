@@ -90,6 +90,12 @@ Daha eski TV'lerde başlatıcı açılır ama çekirdekler hata verir (hata ekra
 PlayStation ve büyük arcade oyunları TV'nin işlemcisine göre yavaş olabilir; ROM'lar belleğe
 yüklendiği için çok büyük CD imajları (yüzlerce MB) sorun çıkarabilir.
 
+### Örnek oyunlar
+
+Ana ekrandaki **Sample games**, kendi ROM'un olmadan ücretsiz bir homebrew oyunu hemen açar:
+Gothicvania (SNES), Thwaite (NES), µCity (GBC), Libbet (GB) ve 240p Test Suite (GBA). Lisansları ve
+kaynakları [`tools/samples.txt`](tools/samples.txt) içinde.
+
 ### Performans
 
 Her şey TV'nin işlemcisinde WebAssembly olarak çalışır; en çok seçtiğin çekirdek fark yaratır.

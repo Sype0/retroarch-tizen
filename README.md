@@ -91,6 +91,12 @@ On older TVs the launcher opens but the cores fail (the error is shown at the bo
 PlayStation and large arcade games may be slow depending on the TV's CPU. ROMs are loaded into memory,
 so very large CD images (hundreds of MB) can cause problems.
 
+### Sample games
+
+**Sample games** on the home screen starts a free homebrew game right away, without a ROM of
+your own: Gothicvania (SNES), Thwaite (NES), µCity (GBC), Libbet (GB) and the 240p Test Suite (GBA).
+They are listed in [`tools/samples.txt`](tools/samples.txt) with their licenses and sources.
+
 ### Performance
 
 Everything runs on the TV's CPU as WebAssembly, so the core you pick matters most. On TVs prefer

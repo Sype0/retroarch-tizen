@@ -78,6 +78,25 @@ jobs:
           fi
           ls -la /tmp/extra
 
+      - name: Fetch sample games
+        run: |
+          mkdir -p site/samples
+          python3 - <<'EOF'
+          import json, urllib.request
+          rows, credits = [], ["Sample games bundled with retroarch-tizen, unmodified.", ""]
+          for line in open("tools/samples.txt", encoding="utf-8"):
+              line = line.strip()
+              if not line or line.startswith("#"):
+                  continue
+              core, file, url, title, lic, src = [x.strip() for x in line.split("|")]
+              urllib.request.urlretrieve(url, "site/samples/" + file)
+              rows.append({"core": core, "file": file, "title": title, "license": lic, "source": src})
+              credits.append(f"{title}: {file}\n  License: {lic}\n  Source code: {src}\n")
+          json.dump(rows, open("site/samples/samples.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          open("site/samples/CREDITS.txt", "w", encoding="utf-8").write("\n".join(credits))
+          EOF
+          ls -la site/samples
+
       - name: Build slim frontend bundle
         run: |
           mkdir -p /tmp/bundle site/assets/frontend
